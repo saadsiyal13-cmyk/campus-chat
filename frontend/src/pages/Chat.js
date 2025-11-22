@@ -51,8 +51,7 @@ export default function Chat() {
             const privateRoom = [userId, u].sort().join("_");
             setCurrentRoom(privateRoom);
             socket.emit("join_private", { room: privateRoom });
-            setMessages([]);
-          }}>
+            setMessages([]);u          }}>
             {u}
           </div>
         ))}
@@ -77,3 +76,4 @@ export default function Chat() {
     </div>
   );
 }
+ 

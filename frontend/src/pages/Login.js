@@ -1,7 +1,10 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
-import jwt_decode from "jwt-decode"; // make sure to run: npm install jwt-decode@3.1.2
+import jwt_decode from "jwt-decode"; // npm install jwt-decode@3.1.2
+
+// API URL (uses deployed backend if available)
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -17,22 +20,31 @@ export default function Login() {
     setError("");
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/login", form);
+      const res = await axios.post(`${API}/api/auth/login`, form);
+
       const token = res.data.token;
-      const decoded = jwt_decode(token); // decode JWT
+      const decoded = jwt_decode(token);
 
       localStorage.setItem("token", token);
-      localStorage.setItem("userId", decoded.id); // store user ID
-      navigate("/chat"); // redirect to chat page
+      localStorage.setItem("userId", decoded.id);
+
+      navigate("/chat");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed 😞");
+      console.error("Login error:", err);
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        "Login failed 😞"
+      );
     }
   };
 
   return (
     <div style={styles.container}>
       <h2>Campus Chat</h2>
+
       <form onSubmit={handleSubmit} style={styles.card}>
+
         <input
           type="email"
           name="email"
@@ -40,7 +52,9 @@ export default function Login() {
           value={form.email}
           onChange={handleChange}
           style={styles.input}
+          required
         />
+
         <input
           type="password"
           name="password"
@@ -48,12 +62,17 @@ export default function Login() {
           value={form.password}
           onChange={handleChange}
           style={styles.input}
+          required
         />
+
         {error && <p style={{ color: "red" }}>{error}</p>}
+
         <button type="submit" style={styles.btn}>Login</button>
+
         <p style={{ marginTop: "15px" }}>
           Don't have an account? <Link to="/signup">Sign up</Link>
         </p>
+
       </form>
     </div>
   );
