@@ -25,6 +25,14 @@ app.get("/", (req, res) => {
   res.send("Server is running ✅");
 });
 
+app.get("/check-env", (req, res) => {
+  res.json({
+    mongo: process.env.MONGO_URI,
+    jwt: process.env.JWT_SECRET,
+    port: process.env.PORT
+  });
+});
+
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB connected"))
